@@ -11,7 +11,7 @@
 
 `index.html` 하나로 동작합니다. 파일을 열거나 아래 주소로 접속하세요.
 
-- GitHub Pages: `https://<owner>.github.io/rent-tax-calculator/`
+- GitHub Pages: https://l-mino.github.io/rent-tax-calculator/
 
 ## 계산 기준
 
