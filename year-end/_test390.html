@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>390px 렌더 검수</title>
+<style>
+  body{margin:0;font-family:-apple-system,sans-serif;background:#222}
+  #box{position:fixed;top:0;left:0;width:390px;height:844px;overflow:hidden;background:#fff;border-right:2px solid #0f0}
+  iframe{width:390px;height:844px;border:0;display:block}
+  #out{position:fixed;top:0;left:400px;right:0;color:#fff;font-size:14px;padding:12px;line-height:1.6;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<div id="box"><iframe id="f" src="./index.html" title="sim"></iframe></div>
+<pre id="out">waiting…</pre>
+<script>
+  var f = document.getElementById("f");
+  function report(txt){ document.getElementById("out").textContent += "\n" + txt; }
+  f.addEventListener("load", function () {
+    setTimeout(function () {
+      var w = f.contentWindow, d = f.contentDocument;
+      var r = {
+        innerWidth: w.innerWidth,
+        docScrollWidth: d.documentElement.scrollWidth,
+        bodyScrollWidth: d.body.scrollWidth,
+        overflowFree: d.documentElement.scrollWidth <= w.innerWidth,
+        offenders: Array.prototype.slice.call(d.querySelectorAll("*"))
+          .filter(function (e) {
+            var cs = w.getComputedStyle(e);
+            return e.scrollWidth > e.clientWidth + 1 && cs.overflowX !== "auto" && cs.overflowX !== "scroll" && e.clientWidth > 0;
+          })
+          .slice(0, 10)
+          .map(function (e) { return e.tagName + "." + (e.className || "") + " " + e.clientWidth + "/" + e.scrollWidth; }),
+        total: d.getElementById("totalBig").textContent,
+        taxable: d.getElementById("taxableOut").textContent,
+        rate: d.getElementById("rateOut").textContent
+      };
+      // 시나리오 입력
+      var set = function (id, v) {
+        var el = d.getElementById(id);
+        el.value = v;
+        el.dispatchEvent(new w.Event("input", {bubbles: true}));
+      };
+      set("salary", "5000"); set("dependents", "1");
+      set("medFamily", "500"); set("medIndemnity", "100");
+      set("cardCredit", "1800"); set("cardDebit", "500"); set("cardMarket", "100"); set("cardTransit", "50");
+      set("ckPaid", "300");
+      var sel = d.getElementById("ckEligible"); sel.value = "yes"; sel.dispatchEvent(new w.Event("change", {bubbles: true}));
+      set("spouseSalary", "3200");
+      setTimeout(function () {
+        r.after = {
+          total: d.getElementById("totalBig").textContent,
+          med: d.getElementById("valMed").textContent,
+          card: d.getElementById("valCard").textContent,
+          ck: d.getElementById("valCk").textContent,
+          cmp: d.getElementById("cmpMsg").textContent,
+          scrollWidth: d.documentElement.scrollWidth,
+          overflowFree: d.documentElement.scrollWidth <= w.innerWidth
+        };
+        document.getElementById("out").textContent = "RESULT " + JSON.stringify(r, null, 1);
+        document.title = "DONE " + (r.overflowFree ? "no-overflow" : "OVERFLOW");
+      }, 300);
+    }, 1200);
+  });
+</script>
+</body>
+</html>
