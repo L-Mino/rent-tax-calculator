@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://l-mino.github.io/rent-tax-calculator/sitemap.xml
